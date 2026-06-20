@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Ecos da Rede Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SCANLINE / NOISE OVERLAY -->
+<div class="crt-overlay" aria-hidden="true"></div>
+
+<!-- ============ TITLE SCREEN ============ -->
+<section id="screen-title" class="screen active">
+  <div class="hexfield" aria-hidden="true"></div>
+  <div class="title-wrap">
+    <h1 class="glitch-logo" data-text="ECOS DA REDE">ECOS DA REDE</h1>
+    <p class="title-sub">ONLINE // ANO 2148 — A NEXUS FRAGMENTOU-SE</p>
+    <div class="title-actions">
+      <button id="btn-new-game" class="btn btn-primary">Conectar à Nexus</button>
+      <button id="btn-continue" class="btn btn-ghost" hidden>Retomar Conexão</button>
+      <button id="btn-how-to-play" class="btn btn-ghost">Manual do Guardião</button>
+    </div>
+    <p class="title-footnote">001000 GUARDIÕES ATIVOS · OBLIVION DETECTADO EM TODOS OS SETORES</p>
+  </div>
+</section>
+
+<!-- ============ TUTORIAL / MANUAL MODAL ============ -->
+<div id="modal-howto" class="modal-backdrop" hidden>
+  <div class="modal modal-wide">
+    <header class="modal-head">
+      <h2>Manual do Guardião</h2>
+      <button class="btn-close" data-close="modal-howto">✕</button>
+    </header>
+    <div class="modal-body howto-body">
+      <h3>Missão 0 — O Despertar</h3>
+      <p>Você acorda na Base Nexus, o último local seguro da rede. Oblivion segue apagando dados da humanidade — recupere os Ecos antes que seja tarde.</p>
+      <h3>Como jogar</h3>
+      <ul>
+        <li><strong>Base Nexus:</strong> receba missões, melhore equipamentos, compre itens e abra o Portal para os setores.</li>
+        <li><strong>Exploração:</strong> mova-se pelo grid do setor para revelar Ecos, recursos, inimigos e áreas secretas.</li>
+        <li><strong>Combate por turnos:</strong> Atacar, Habilidade, Defender ou usar Item. Energia alimenta as habilidades de classe.</li>
+        <li><strong>Chefes adaptativos:</strong> cada chefe de setor observa seu estilo de jogo e ganha buffs contra ações repetidas.</li>
+        <li><strong>Evolução:</strong> ganhe XP para subir de nível, desbloquear habilidades e distribuir pontos de atributo.</li>
+      </ul>
+      <h3>Controles — PC</h3>
+      <p>W A S D / setas = mover · E = interagir · I = inventário · M = mapa do setor · Tab = missões</p>
+      <h3>Controles — Celular</h3>
+      <p>Joystick virtual para mover · botões de ação na tela · toque para interagir</p>
+      <h3>A Batalha Final</h3>
+      <p>Reúna os Ecos principais de todos os setores, acesse o Núcleo Nexus e enfrente Oblivion em três fases: Firewall Supremo, Forma Corrompida e Núcleo da IA.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHARACTER CREATION ============ -->
+<section id="screen-create" class="screen">
+  <div class="create-wrap">
+    <h2 class="section-title">Crie seu Guardião</h2>
+
+    <div class="create-grid">
+      <nav class="class-list" id="class-list" aria-label="Escolha de classe"></nav>
+
+      <div class="class-detail" id="class-detail"></div>
+
+      <form class="create-form" id="create-form">
+        <label class="field">
+          <span>Codinome</span>
+          <input type="text" id="input-name" maxlength="16" placeholder="ex: Cypher_07" required>
+        </label>
+
+        <fieldset class="field">
+          <legend>Cor da armadura</legend>
+          <div class="swatches" id="armor-swatches"></div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Emblema</legend>
+          <div class="swatches" id="emblem-list"></div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary btn-block">Entrar na Nexus</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HUD (persistent during gameplay) ============ -->
+<header id="hud" class="hud" hidden>
+  <div class="hud-id">
+    <span class="hud-emblem" id="hud-emblem">🛡️</span>
+    <div class="hud-id-text">
+      <strong id="hud-name">—</strong>
+      <span id="hud-class">—</span>
+    </div>
+  </div>
+  <div class="hud-bars">
+    <div class="bar-row">
+      <span class="bar-label">VIDA</span>
+      <div class="bar"><div class="bar-fill bar-hp" id="hud-hp-fill"></div></div>
+      <span class="bar-num" id="hud-hp-num">0/0</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">ENERGIA</span>
+      <div class="bar"><div class="bar-fill bar-en" id="hud-en-fill"></div></div>
+      <span class="bar-num" id="hud-en-num">0/0</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">XP</span>
+      <div class="bar"><div class="bar-fill bar-xp" id="hud-xp-fill"></div></div>
+      <span class="bar-num" id="hud-xp-num">0/0</span>
+    </div>
+  </div>
+  <div class="hud-stats">
+    <span title="Nível">LV <strong id="hud-level">1</strong></span>
+    <span title="Créditos">⛁ <strong id="hud-credits">0</strong></span>
+    <span title="Ecos">◈ <strong id="hud-echoes">0</strong></span>
+  </div>
+  <div class="hud-actions">
+    <button class="hud-btn" id="btn-open-inventory" title="Inventário (I)">🎒</button>
+    <button class="hud-btn" id="btn-open-log" title="Missões (Tab)">📋</button>
+    <button class="hud-btn" id="btn-open-map" title="Mapa (M)">🗺️</button>
+    <button class="hud-btn" id="btn-save" title="Salvar">💾</button>
+  </div>
+</header>
+
+<!-- ============ BASE NEXUS ============ -->
+<section id="screen-base" class="screen">
+  <div class="base-wrap">
+    <div class="base-banner">
+      <h2 class="section-title">Base Nexus</h2>
+      <p id="base-greeting" class="base-greeting"></p>
+    </div>
+    <div class="base-grid">
+      <button class="station" data-station="missions">
+        <span class="station-icon">📡</span>
+        <span class="station-name">Central de Missões</span>
+        <span class="station-desc">Receber missões e acompanhar objetivos</span>
+      </button>
+      <button class="station" data-station="workshop">
+        <span class="station-icon">🛠️</span>
+        <span class="station-name">Oficina</span>
+        <span class="station-desc">Melhorar arma e equipamentos</span>
+      </button>
+      <button class="station" data-station="market">
+        <span class="station-icon">💾</span>
+        <span class="station-name">Mercado de Dados</span>
+        <span class="station-desc">Comprar itens com créditos</span>
+      </button>
+      <button class="station" data-station="guild">
+        <span class="station-icon">🏛️</span>
+        <span class="station-name">Salão das Guildas</span>
+        <span class="station-desc" id="guild-desc">Desbloqueia no nível 10</span>
+      </button>
+      <button class="station" data-station="portal" id="station-portal">
+        <span class="station-icon">🌀</span>
+        <span class="station-name">Portal Nexus</span>
+        <span class="station-desc">Selecionar setor e explorar</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTAL / SECTOR SELECT ============ -->
+<section id="screen-portal" class="screen">
+  <div class="portal-wrap">
+    <div class="screen-head">
+      <button class="btn btn-ghost btn-back" data-back="screen-base">← Base Nexus</button>
+      <h2 class="section-title">Portal Nexus</h2>
+    </div>
+    <div class="sector-list" id="sector-list"></div>
+  </div>
+</section>
+
+<!-- ============ EXPLORATION ============ -->
+<section id="screen-explore" class="screen">
+  <div class="explore-wrap">
+    <div class="screen-head">
+      <button class="btn btn-ghost btn-back" id="btn-leave-sector">← Sair do Setor</button>
+      <h2 class="section-title" id="explore-sector-name">Setor</h2>
+      <span class="explore-progress" id="explore-progress">Ecos: 0/0</span>
+    </div>
+    <div class="explore-layout">
+      <div class="explore-grid" id="explore-grid"></div>
+      <div class="explore-side">
+        <div class="explore-log" id="explore-log"></div>
+        <div class="dpad" id="dpad">
+          <button data-dir="up">▲</button>
+          <button data-dir="left">◀</button>
+          <button data-dir="down">▼</button>
+          <button data-dir="right">▶</button>
+          <button data-dir="interact" class="dpad-interact">E</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMBAT ============ -->
+<section id="screen-combat" class="screen">
+  <div class="combat-wrap">
+    <div class="combatant enemy-side">
+      <div class="combatant-card">
+        <span class="combatant-icon" id="enemy-icon">🦠</span>
+        <strong id="enemy-name">Inimigo</strong>
+        <div class="bar bar-combat"><div class="bar-fill bar-hp" id="enemy-hp-fill"></div></div>
+        <span class="bar-num" id="enemy-hp-num">0/0</span>
+        <div class="buff-row" id="enemy-buffs"></div>
+      </div>
+    </div>
+
+    <div class="combat-log" id="combat-log"></div>
+
+    <div class="combatant player-side">
+      <div class="combatant-card">
+        <span class="combatant-icon" id="combat-player-icon">🛡️</span>
+        <strong id="combat-player-name">Guardião</strong>
+        <div class="bar bar-combat"><div class="bar-fill bar-hp" id="combat-hp-fill"></div></div>
+        <span class="bar-num" id="combat-hp-num">0/0</span>
+        <div class="bar bar-combat"><div class="bar-fill bar-en" id="combat-en-fill"></div></div>
+        <span class="bar-num" id="combat-en-num">0/0</span>
+      </div>
+    </div>
+
+    <div class="combat-actions" id="combat-actions">
+      <button class="action-btn" id="act-attack">⚔️ Atacar</button>
+      <button class="action-btn" id="act-skill">✨ Habilidade</button>
+      <button class="action-btn" id="act-defend">🛡️ Defender</button>
+      <button class="action-btn" id="act-item">🧪 Item</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VICTORY / DEFEAT / ENDING OVERLAYS ============ -->
+<div id="modal-result" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2 id="result-title">Resultado</h2>
+    </header>
+    <div class="modal-body" id="result-body"></div>
+    <footer class="modal-foot">
+      <button class="btn btn-primary" id="result-continue">Continuar</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ INVENTORY MODAL ============ -->
+<div id="modal-inventory" class="modal-backdrop" hidden>
+  <div class="modal modal-wide">
+    <header class="modal-head">
+      <h2>Inventário</h2>
+      <button class="btn-close" data-close="modal-inventory">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="inv-grid" id="inv-grid"></div>
+      <div class="attr-panel" id="attr-panel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MISSION LOG MODAL ============ -->
+<div id="modal-log" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Registro de Missões</h2>
+      <button class="btn-close" data-close="modal-log">✕</button>
+    </header>
+    <div class="modal-body" id="log-body"></div>
+  </div>
+</div>
+
+<!-- ============ MAP MODAL ============ -->
+<div id="modal-map" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Mapa da Nexus</h2>
+      <button class="btn-close" data-close="modal-map">✕</button>
+    </header>
+    <div class="modal-body" id="map-body"></div>
+  </div>
+</div>
+
+<!-- ============ WORKSHOP MODAL ============ -->
+<div id="modal-workshop" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Oficina</h2>
+      <button class="btn-close" data-close="modal-workshop">✕</button>
+    </header>
+    <div class="modal-body" id="workshop-body"></div>
+  </div>
+</div>
+
+<!-- ============ MARKET MODAL ============ -->
+<div id="modal-market" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Mercado de Dados</h2>
+      <button class="btn-close" data-close="modal-market">✕</button>
+    </header>
+    <div class="modal-body" id="market-body"></div>
+  </div>
+</div>
+
+<!-- ============ MISSIONS MODAL ============ -->
+<div id="modal-missions" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Central de Missões</h2>
+      <button class="btn-close" data-close="modal-missions">✕</button>
+    </header>
+    <div class="modal-body" id="missions-body"></div>
+  </div>
+</div>
+
+<!-- ============ GUILD MODAL ============ -->
+<div id="modal-guild" class="modal-backdrop" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Salão das Guildas</h2>
+      <button class="btn-close" data-close="modal-guild">✕</button>
+    </header>
+    <div class="modal-body" id="guild-body"></div>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="toast" class="toast" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>
